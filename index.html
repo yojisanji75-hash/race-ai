@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RACE AI | 競輪・オート分析</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand"><span class="mark">R</span><div><b>RACE AI</b><small>KEIRIN × AUTO RACE ANALYTICS</small></div></div><span class="status"><i></i> MVP / ローカル保存</span></header>
+<main>
+<section class="hero"><div><p class="eyebrow">DATA-DRIVEN RACE SELECTION</p><h1>勝負するレースだけ、<br><em>数字で選ぶ。</em></h1><p class="sub">全レースを記録。期待値が見込めないレースは見送る。</p></div><div class="hero-stat"><small>1レース購入上限</small><strong>¥1,000</strong><small>購入判断はユーザー自身</small></div></section>
+<nav><button class="tab active" data-tab="dashboard">ダッシュボード</button><button class="tab" data-tab="races">レース記録</button><button class="tab" data-tab="sources">データ取得</button></nav>
+<section id="dashboard" class="panel active">
+<div class="section-head"><div><p class="eyebrow">OVERVIEW</p><h2>運用サマリー</h2></div><span class="pill">実績は入力データから集計</span></div>
+<div class="metrics"><article><small>記録レース数</small><strong id="count">0</strong><span>購入＋見送り</span></article><article><small>購入金額</small><strong id="stake">¥0</strong><span>実際に購入した分</span></article><article><small>払戻金</small><strong id="payout">¥0</strong><span>結果入力済み分</span></article><article><small>回収率</small><strong id="roi">—</strong><span>払戻 ÷ 購入金額</span></article></div>
+<div class="section-head compact"><div><p class="eyebrow">LATEST LOGS</p><h2>直近のレース</h2></div><button class="text-btn" data-goto="races">すべて見る →</button></div>
+<div id="latest" class="table-wrap"><div class="empty">まだ記録がありません。レース記録から追加してください。</div></div>
+<div class="notice"><b>検証上の注意</b><p>初期状態では実レースデータも予測モデルも接続されていません。サンプル値を実績として扱わず、実データを取り込んでから評価してください。</p></div>
+</section>
+<section id="races" class="panel">
+<div class="section-head"><div><p class="eyebrow">RACE LEDGER</p><h2>レース記録</h2></div><div class="actions"><button id="exportBtn" class="ghost">CSV出力</button><label class="ghost upload">CSV取込<input type="file" id="importFile" accept=".csv,text/csv"></label></div></div>
+<form id="raceForm" class="form-grid">
+<label>競技<select id="sport"><option>競輪</option><option>オート</option></select></label>
+<label>開催場<input id="venue" placeholder="例：鹿児島 / 川口" required></label>
+<label>日付<input id="date" type="date" required></label>
+<label>レース番号<input id="raceNo" type="number" min="1" max="12" placeholder="例：7" required></label>
+<label>AI判定<select id="decision"><option>見送り</option><option>購入候補</option></select></label>
+<label>予想メモ<input id="pick" placeholder="買い目・候補選手など"></label>
+<label>推定的中確率 (%)<input id="prob" type="number" min="0" max="100" step="0.1" placeholder="未算出なら空欄"></label>
+<label>想定オッズ<input id="odds" type="number" min="1" step="0.1" placeholder="未取得なら空欄"></label>
+<label>購入金額 (円)<input id="stakeInput" type="number" min="0" max="1000" step="100" value="0"></label>
+<label>払戻金 (円)<input id="payoutInput" type="number" min="0" step="100" value="0"></label>
+<label class="wide">結果・検証メモ<textarea id="memo" rows="2" placeholder="着順、見送り判断の妥当性、データ不足など"></textarea></label>
+<div class="wide form-foot"><span>購入金額は1レース最大1,000円。見送りも必ず記録。</span><button class="primary" type="submit">レースを記録</button></div>
+</form>
+<div id="raceTable" class="table-wrap"></div>
+</section>
+<section id="sources" class="panel">
+<div class="section-head"><div><p class="eyebrow">DATA PIPELINE</p><h2>データ取得状況</h2></div><span class="pill warning">自動接続前</span></div>
+<div class="source-card"><div class="source-icon">K</div><div><b>競輪：公式・公認データ連携</b><p>現段階では利用可能な公開API仕様・利用条件を確定できていません。公式に許可されたAPIまたはデータ提供契約を確認してから接続します。</p></div><span class="tag">未接続</span></div>
+<div class="source-card"><div class="source-icon">A</div><div><b>オートレース：AUTORACE.JP</b><p>公式サイトには出走表・オッズ・試走タイム・競走結果や独自AI予想の案内があります。自動取得用APIの公開・利用条件は別途確認が必要です。</p><a href="https://autorace.jp/race_info/Live" target="_blank" rel="noreferrer">公式レース情報を開く ↗</a></div><span class="tag">要接続確認</span></div>
+<div class="source-card"><div class="source-icon">T</div><div><b>TIPSTAR</b><p>公式サービスで競輪・オートのオッズ、選手データ、日程、結果等を提供。利用規約上、無断の改変・リバースエンジニアリングや過度なアクセス等に注意し、許諾なしのスクレイピングは実装しません。</p><a href="https://about.tipstar.com/terms-tipstar/" target="_blank" rel="noreferrer">TIPSTAR利用規約 ↗</a></div><span class="tag">未接続</span></div>
+<div class="notice"><b>自動化の実装方針</b><ol><li>公式API・許諾済みデータ提供元を優先</li><li>取得時刻・出典・更新失敗を保存</li><li>データ欠損・古いオッズなら自動で「見送り」</li><li>許諾が確認できない場合はCSV取込で運用</li></ol></div>
+</section>
+<footer>RACE AI MVP · データはこのブラウザ内に保存されます。別端末とは自動同期されません。</footer>
+</main>
+<script src="app.js"></script>
+</body></html>
